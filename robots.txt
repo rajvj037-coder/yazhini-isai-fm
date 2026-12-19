@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://rajvj037-coder.github.io/yazhini-isai-fm/sitemap.xml
