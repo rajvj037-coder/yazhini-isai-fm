@@ -6,10 +6,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Yazhini Isai FM — World Tamil Radio</title>
   <meta name="description" content="Yazhini Isai FM: 181+ உலகளாவிய தமிழ் FM ரேடியோ ஸ்டேஷன்கள் நேரலை. India, Sri Lanka, Singapore, Malaysia, Canada, UK, Europe & Middle East Tamil FM.">
-<meta name="keywords" content="Yazhini Isai FM, Tamil FM, World Tamil Radio, Online Tamil Radio, Live Tamil FM">
-<meta name="robots" content="index, follow">
-<link rel="canonical" href="https://rajvj037-coder.github.io/yazhini-isai-fm/">
-  
+  <meta name="keywords" content="Yazhini Isai FM, Tamil FM, World Tamil Radio, Online Tamil Radio, Live Tamil FM">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://rajvj037-coder.github.io/yazhini-isai-fm/">
+
   <style>
     :root {
       --bg: #070d1a;
@@ -226,14 +226,15 @@
 
   <script>
     const MIRROR_HOSTS = [
-      "https://de1.api.radio-browser.info",
+      "https://at1.api.radio-browser.info",
       "https://nl1.api.radio-browser.info",
-      "https://at1.api.radio-browser.info"
+      "https://de1.api.radio-browser.info"
     ];
 
     const STORE = {
       fav: "yazhini_isai_fm_fav_v1",
-      hidden: "yazhini_isai_fm_hidden_v1"
+      hidden: "yazhini_isai_fm_hidden_v1",
+      cache: "yazhini_fm_cache_v1"
     };
 
     const REGION_MAP = {
@@ -296,15 +297,62 @@
 
     async function fetchWorldTamilStations() {
       statusText.textContent = "உலக நாடுகளின் HTTPS தமிழ் FM ஸ்டேஷன்கள் தேடப்படுகின்றன...";
+      const isBot = /googlebot|bingbot|crawler|spider/i.test(navigator.userAgent);
+
       let raw = [];
-      for (const host of MIRROR_HOSTS) {
-        raw = await fetchFromHost(host);
-        if (raw.length > 0) break;
+      let sourceLabel = "API";
+
+      if (!isBot) {
+        for (const host of MIRROR_HOSTS) {
+          raw = await fetchFromHost(host);
+          if (raw.length > 0) break;
+        }
       }
 
-      if (!raw.length) {
-        statusText.textContent = "API இணைக்க முடியவில்லை. இணையம் / Reload சரிபார்க்கவும்.";
-        return;
+      if (raw.length > 0) {
+        try {
+          localStorage.setItem(STORE.cache, JSON.stringify(raw.slice(0, 500)));
+        } catch (_) {}
+      } else {
+        if (!isBot) {
+          const cached = localStorage.getItem(STORE.cache);
+          if (cached) {
+            try {
+              const parsed = JSON.parse(cached);
+              if (Array.isArray(parsed) && parsed.length) {
+                raw = parsed;
+                sourceLabel = "Cache";
+              }
+            } catch (_) {}
+          }
+        }
+
+        if (!raw.length) {
+          try {
+            const fb = await fetch("./stations-fallback.json");
+            if (fb.ok) {
+              const fbArr = await fb.json();
+              if (Array.isArray(fbArr) && fbArr.length) {
+                raw = fbArr.map((x, i) => ({
+                  stationuuid: x.id || `fallback-${i}`,
+                  name: x.name || "Tamil FM",
+                  country: x.country || "Global",
+                  language: x.language || "tamil",
+                  tags: "tamil",
+                  url_resolved: x.url,
+                  codec: x.codec || "STREAM",
+                  bitrate: x.bitrate || 0
+                }));
+                sourceLabel = "Fallback JSON";
+              }
+            }
+          } catch (_) {}
+        }
+
+        if (!raw.length) {
+          statusText.textContent = "API இணைக்க முடியவில்லை. இணையம் / Reload சரிபார்க்கவும்.";
+          return;
+        }
       }
 
       const map = new Map();
@@ -345,7 +393,7 @@
         .map(([c, n]) => `${c} (${n})`)
         .join(", ");
 
-      statusText.textContent = `மொத்தம் ${stations.length} உலக தமிழ் FM ஸ்டேஷன்கள் • Top: ${topCountries}`;
+      statusText.textContent = `மொத்தம் ${stations.length} உலக தமிழ் FM ஸ்டேஷன்கள் (${sourceLabel}) • Top: ${topCountries}`;
     }
 
     function populateCountries() {
@@ -486,7 +534,7 @@
       }
     });
 
-    function escapeHtml(str) {
+      function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, (m) => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[m]));
@@ -496,3 +544,5 @@
   </script>
 </body>
 </html>
+
+    
