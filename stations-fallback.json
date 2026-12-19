@@ -1,0 +1,14 @@
+[
+  {
+    "name": "Hello FM Tamil",
+    "country": "India",
+    "language": "tamil",
+    "url": "https://stream.zeno.fm/example1"
+  },
+  {
+    "name": "Sooriyan FM",
+    "country": "Sri Lanka",
+    "language": "tamil",
+    "url": "https://stream.zeno.fm/example2"
+  }
+]
