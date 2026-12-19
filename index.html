@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yazhini Isai FM — World Tamil Radio</title>
+  <style>
+    :root {
+      --bg: #070d1a;
+      --card: #111b2e;
+      --card-2: #182640;
+      --text: #e6eefc;
+      --muted: #93a4c3;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --danger: #ef4444;
+      --border: #253654;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 96px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(7, 13, 26, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
+    }
+    .brand { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    h1 { margin: 0; font-size: 1.08rem; color: var(--accent); }
+    .pill {
+      font-size: 0.75rem;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .controls-2 {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    input, select, button {
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 9px 10px;
+      font-size: 0.88rem;
+    }
+    button { cursor: pointer; font-weight: 600; }
+    button.primary { background: var(--accent); color: #041322; border: 0; }
+    button.small { padding: 6px 9px; font-size: 0.78rem; }
+    button.danger { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border-color: rgba(239, 68, 68, 0.4); }
+    .tabs { display: flex; gap: 8px; margin-top: 10px; overflow-x: auto; }
+    .tab { white-space: nowrap; padding: 6px 12px; border-radius: 999px; background: var(--card); font-size: 0.82rem; }
+    .tab.active { background: var(--accent-2); color: #052e16; border: 0; }
+    main { max-width: 860px; margin: 14px auto; padding: 0 12px; }
+    .status { font-size: 0.84rem; color: var(--muted); margin-bottom: 10px; line-height: 1.4; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+    .station {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .station.playing { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+    .name { font-weight: 700; font-size: 0.95rem; }
+    .meta { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
+    .row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .box {
+      margin-top: 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .box h3 { margin: 0 0 8px; font-size: 0.95rem; color: var(--accent); }
+    .aff-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; }
+    .aff-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.84rem;
+    }
+    .aff-card a {
+      display: inline-block;
+      margin-top: 6px;
+      color: #041322;
+      background: var(--accent);
+      text-decoration: none;
+      padding: 5px 9px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.78rem;
+    }
+    footer {
+      margin-top: 16px;
+      padding: 14px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.8rem;
+      text-align: center;
+    }
+    .dock {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      z-index: 30;
+      background: rgba(11, 19, 36, 0.97);
+      border-top: 1px solid var(--border);
+      padding: 10px 12px;
+    }
+    .dock-inner { max-width: 860px; margin: auto; display: grid; gap: 8px; }
+    .dock-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .now { font-size: 0.86rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    audio { width: 100%; height: 34px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>Yazhini Isai FM</h1>
+      <span class="pill" id="countPill">0 Stations</span>
+    </div>
+    <div class="controls">
+      <input id="searchInput" type="search" placeholder="FM / நாடு தேடு..." />
+      <select id="regionSelect" title="World Region">
+        <option value="world">🌍 All World</option>
+        <option value="non-india">🌐 Outside India</option>
+        <option value="india">🇮🇳 India</option>
+        <option value="srilanka">🇱🇰 Sri Lanka</option>
+        <option value="sea">🇸🇬🇲🇾 Singapore / Malaysia</option>
+        <option value="europe">🇬🇧🇫🇷🇩🇪 Europe & UK</option>
+        <option value="americas">🇺🇸🇨🇦 USA / Canada</option>
+        <option value="mideast">🇦🇪 Middle East</option>
+      </select>
+      <button class="primary" id="reloadBtn">Reload</button>
+    </div>
+    <div class="controls-2">
+      <select id="countrySelect" title="Specific Country">
+        <option value="">All Countries</option>
+      </select>
+      <select id="timerSelect" title="Sleep Timer">
+        <option value="0">Timer: Off</option>
+        <option value="15">15 min</option>
+        <option value="30">30 min</option>
+        <option value="60">60 min</option>
+      </select>
+    </div>
+    <div class="tabs">
+      <button class="tab active" data-tab="all">All Tamil FM</button>
+      <button class="tab" data-tab="fav">Favorites</button>
+      <button class="tab" data-tab="hidden">Hidden (<span id="hiddenCount">0</span>)</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="status" id="statusText">உலகளாவிய தமிழ் FM பட்டியல் ஏற்றப்படுகிறது...</div>
+    <div class="grid" id="stationGrid"></div>
+
+    <section class="box">
+      <h3>Recommended for FM Lovers (Affiliate / Sponsor Slot)</h3>
+      <div class="aff-grid">
+        <div class="aff-card">
+          <strong>Bluetooth Speaker</strong>
+          <div class="meta">உங்கள் Amazon / EarnKaro லிங்க்கை இங்கே வையுங்கள்</div>
+          <a href="#affiliate-speaker" target="_blank" rel="noopener noreferrer">View Deal</a>
+        </div>
+        <div class="aff-card">
+          <strong>Wireless Earbuds</strong>
+          <div class="meta">உங்கள் Amazon / EarnKaro லிங்க்கை இங்கே வையுங்கள்</div>
+          <a href="#affiliate-buds" target="_blank" rel="noopener noreferrer">View Deal</a>
+        </div>
+        <div class="aff-card">
+          <strong>Local Sponsor Banner</strong>
+          <div class="meta">Coimbatore / Local Ad Slot</div>
+          <a href="mailto:yazhiniisaifm@example.com?subject=Sponsor%20Inquiry">Book Ad</a>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <strong>Yazhini Isai FM</strong> • Public directory streams via Radio-Browser API.<br />
+      DMCA / Takedown / Removal Request: <a href="mailto:yazhiniisaifm@example.com" style="color:#38bdf8;">yazhiniisaifm@example.com</a>
+    </footer>
+  </main>
+
+  <div class="dock">
+    <div class="dock-inner">
+      <div class="dock-top">
+        <div class="now" id="nowPlaying">தயார் — உலக தமிழ் FM ஸ்டேஷனைத் தேர்ந்தெடுக்கவும்</div>
+        <div class="row">
+          <button class="small" id="prevBtn">Prev</button>
+          <button class="small primary" id="nextBtn">Next</button>
+        </div>
+      </div>
+      <audio id="player" controls preload="none"></audio>
+    </div>
+  </div>
+
+  <script>
+    const MIRROR_HOSTS = [
+      "https://de1.api.radio-browser.info",
+      "https://nl1.api.radio-browser.info",
+      "https://at1.api.radio-browser.info"
+    ];
+
+    const STORE = {
+      fav: "yazhini_isai_fm_fav_v1",
+      hidden: "yazhini_isai_fm_hidden_v1"
+    };
+
+    const REGION_MAP = {
+      india: ["india"],
+      srilanka: ["sri lanka"],
+      sea: ["singapore", "malaysia"],
+      europe: ["united kingdom", "france", "germany", "switzerland", "norway", "denmark", "netherlands", "italy"],
+      americas: ["united states", "united states of america", "canada"],
+      mideast: ["united arab emirates", "qatar", "saudi arabia", "oman", "kuwait", "bahrain"]
+    };
+
+    let stations = [];
+    let visibleList = [];
+    let currentTab = "all";
+    let currentIndex = -1;
+    let autoSkipTimer = null;
+    let sleepTimer = null;
+
+    const favSet = new Set(JSON.parse(localStorage.getItem(STORE.fav) || "[]"));
+    const hiddenSet = new Set(JSON.parse(localStorage.getItem(STORE.hidden) || "[]"));
+
+    const grid = document.getElementById("stationGrid");
+    const statusText = document.getElementById("statusText");
+    const countPill = document.getElementById("countPill");
+    const hiddenCount = document.getElementById("hiddenCount");
+    const searchInput = document.getElementById("searchInput");
+    const regionSelect = document.getElementById("regionSelect");
+    const countrySelect = document.getElementById("countrySelect");
+    const timerSelect = document.getElementById("timerSelect");
+    const player = document.getElementById("player");
+    const nowPlaying = document.getElementById("nowPlaying");
+
+    function saveSets() {
+      localStorage.setItem(STORE.fav, JSON.stringify([...favSet]));
+      localStorage.setItem(STORE.hidden, JSON.stringify([...hiddenSet]));
+      hiddenCount.textContent = String(hiddenSet.size);
+    }
+
+    function normalizeCountry(c) {
+      return (c || "Global").trim();
+    }
+
+    async function fetchFromHost(host) {
+      const urls = [
+        `${host}/json/stations/bylanguage/tamil?hidebroken=true&limit=1000`,
+        `${host}/json/stations/search?tag=tamil&hidebroken=true&limit=500`
+      ];
+      const results = [];
+      for (const u of urls) {
+        try {
+          const res = await fetch(u);
+          if (res.ok) {
+            const arr = await res.json();
+            if (Array.isArray(arr)) results.push(...arr);
+          }
+        } catch (_) {}
+      }
+      return results;
+    }
+
+    async function fetchWorldTamilStations() {
+      statusText.textContent = "உலக நாடுகளின் HTTPS தமிழ் FM ஸ்டேஷன்கள் தேடப்படுகின்றன...";
+      let raw = [];
+      for (const host of MIRROR_HOSTS) {
+        raw = await fetchFromHost(host);
+        if (raw.length > 0) break;
+      }
+
+      if (!raw.length) {
+        statusText.textContent = "API இணைக்க முடியவில்லை. இணையம் / Reload சரிபார்க்கவும்.";
+        return;
+      }
+
+      const map = new Map();
+      for (const s of raw) {
+        const stream = s.url_resolved || s.url || "";
+        if (!stream.startsWith("https://")) continue;
+        const name = (s.name || "").trim();
+        const tags = (s.tags || "").toLowerCase();
+        const lang = (s.language || "").toLowerCase();
+        const looksTamil = lang.includes("tamil") || tags.includes("tamil") || /[\u0B80-\u0BFF]/.test(name);
+        if (!looksTamil) continue;
+
+        const key = s.stationuuid || stream;
+        if (!map.has(key)) {
+          map.set(key, {
+            id: key,
+            name: name || "Tamil FM",
+            country: normalizeCountry(s.country),
+            codec: s.codec || "STREAM",
+            bitrate: s.bitrate || 0,
+            url: stream
+          });
+        }
+      }
+
+      stations = [...map.values()].sort((a, b) => a.country.localeCompare(b.country) || a.name.localeCompare(b.name));
+      populateCountries();
+      saveSets();
+      render();
+
+      const countryCounts = {};
+      for (const s of stations) {
+        countryCounts[s.country] = (countryCounts[s.country] || 0) + 1;
+      }
+      const topCountries = Object.entries(countryCounts)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 6)
+        .map(([c, n]) => `${c} (${n})`)
+        .join(", ");
+
+      statusText.textContent = `மொத்தம் ${stations.length} உலக தமிழ் FM ஸ்டேஷன்கள் • Top: ${topCountries}`;
+    }
+
+    function populateCountries() {
+      const current = countrySelect.value;
+      const countries = [...new Set(stations.map((s) => s.country))].sort();
+      countrySelect.innerHTML = `<option value="">All Countries (${countries.length})</option>`;
+      for (const c of countries) {
+        const count = stations.filter((s) => s.country === c).length;
+        const opt = document.createElement("option");
+        opt.value = c;
+        opt.textContent = `${c} (${count})`;
+        countrySelect.appendChild(opt);
+      }
+      if (countries.includes(current)) countrySelect.value = current;
+    }
+
+    function matchesRegion(country) {
+      const region = regionSelect.value;
+      const lower = country.toLowerCase();
+      if (region === "world") return true;
+      if (region === "non-india") return lower !== "india";
+      const list = REGION_MAP[region] || [];
+      return list.includes(lower);
+    }
+
+    function getFiltered() {
+      const q = searchInput.value.trim().toLowerCase();
+      const selectedCountry = countrySelect.value;
+      return stations.filter((s) => {
+        const isHidden = hiddenSet.has(s.id);
+        if (currentTab === "hidden" && !isHidden) return false;
+        if (currentTab !== "hidden" && isHidden) return false;
+        if (currentTab === "fav" && !favSet.has(s.id)) return false;
+        if (!matchesRegion(s.country)) return false;
+        if (selectedCountry && s.country !== selectedCountry) return false;
+        if (!q) return true;
+        return s.name.toLowerCase().includes(q) || s.country.toLowerCase().includes(q);
+      });
+    }
+
+    function render() {
+      visibleList = getFiltered();
+      countPill.textContent = `${visibleList.length} Stations`;
+      hiddenCount.textContent = String(hiddenSet.size);
+      grid.innerHTML = "";
+
+      if (!visibleList.length) {
+        grid.innerHTML = `<div class="status">இந்த Filter-ல் ஸ்டேஷன்கள் இல்லை. "All World" மாற்றிப் பாருங்கள்.</div>`;
+        return;
+      }
+
+      visibleList.forEach((s, idx) => {
+        const card = document.createElement("div");
+        const isPlaying = currentIndex >= 0 && visibleList[currentIndex]?.id === s.id;
+        card.className = "station" + (isPlaying ? " playing" : "");
+
+        const isFav = favSet.has(s.id);
+        const isHidden = hiddenSet.has(s.id);
+
+        card.innerHTML = `
+          <div>
+            <div class="name">${escapeHtml(s.name)}</div>
+            <div class="meta">🌍 ${escapeHtml(s.country)} • ${escapeHtml(s.codec)} ${s.bitrate ? s.bitrate + "kbps" : ""}</div>
+          </div>
+          <div class="row">
+            <button class="small primary play-btn">${isPlaying ? "Playing" : "Play"}</button>
+            <button class="small fav-btn">${isFav ? "★ Saved" : "☆ Fav"}</button>
+            <button class="small danger hide-btn">${isHidden ? "Unhide" : "Hide"}</button>
+          </div>
+        `;
+
+        card.querySelector(".play-btn").addEventListener("click", () => playAt(idx));
+        card.querySelector(".fav-btn").addEventListener("click", () => {
+          if (favSet.has(s.id)) favSet.delete(s.id);
+          else favSet.add(s.id);
+          saveSets();
+          render();
+        });
+        card.querySelector(".hide-btn").addEventListener("click", () => {
+          if (hiddenSet.has(s.id)) hiddenSet.delete(s.id);
+          else hiddenSet.add(s.id);
+          saveSets();
+          render();
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    function playAt(idx) {
+      if (!visibleList.length) return;
+      clearTimeout(autoSkipTimer);
+      currentIndex = ((idx % visibleList.length) + visibleList.length) % visibleList.length;
+      const s = visibleList[currentIndex];
+      nowPlaying.textContent = `▶ ${s.name} (${s.country})`;
+      player.src = s.url;
+      player.play().catch(() => {
+        nowPlaying.textContent = `Skip: ${s.name} (CORS/Geo-block)`;
+        autoSkipTimer = setTimeout(() => playAt(currentIndex + 1), 1200);
+      });
+      render();
+    }
+
+    player.addEventListener("error", () => {
+      if (!visibleList.length) return;
+      clearTimeout(autoSkipTimer);
+      nowPlaying.textContent = "Stream fail — அடுத்த FM-க்கு மாறுகிறது...";
+      autoSkipTimer = setTimeout(() => playAt(currentIndex + 1), 1200);
+    });
+
+    document.getElementById("nextBtn").addEventListener("click", () => playAt(currentIndex + 1));
+    document.getElementById("prevBtn").addEventListener("click", () => playAt(currentIndex - 1));
+    document.getElementById("reloadBtn").addEventListener("click", fetchWorldTamilStations);
+    searchInput.addEventListener("input", render);
+    regionSelect.addEventListener("change", () => { currentIndex = -1; render(); });
+    countrySelect.addEventListener("change", () => { currentIndex = -1; render(); });
+
+    document.querySelectorAll(".tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentTab = btn.dataset.tab;
+        currentIndex = -1;
+        render();
+      });
+    });
+
+    timerSelect.addEventListener("change", () => {
+      clearTimeout(sleepTimer);
+      const mins = Number(timerSelect.value);
+      if (mins > 0) {
+        sleepTimer = setTimeout(() => {
+          player.pause();
+          nowPlaying.textContent = "Sleep Timer முடிந்தது — FM நிறுத்தப்பட்டது";
+          timerSelect.value = "0";
+        }, mins * 60 * 1000);
+        statusText.textContent = `Sleep Timer ${mins} நிமிடங்களுக்கு அமைக்கப்பட்டது.`;
+      }
+    });
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    fetchWorldTamilStations();
+  </script>
+</body>
+</html>
