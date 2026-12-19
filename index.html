@@ -1,14 +1,48 @@
 <!DOCTYPE html>
 <html lang="ta">
 <head>
-  <meta name="google-site-verification" content="zoNg8T8M04jDvotO1fHgh6Pek8HUtPUnt1Gc-TXGYEo" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Yazhini Isai FM — World Tamil Radio</title>
-  <meta name="description" content="Yazhini Isai FM: 181+ உலகளாவிய தமிழ் FM ரேடியோ ஸ்டேஷன்கள் நேரலை. India, Sri Lanka, Singapore, Malaysia, Canada, UK, Europe & Middle East Tamil FM.">
-  <meta name="keywords" content="Yazhini Isai FM, Tamil FM, World Tamil Radio, Online Tamil Radio, Live Tamil FM">
-  <meta name="robots" content="index, follow">
-  <link rel="canonical" href="https://rajvj037-coder.github.io/yazhini-isai-fm/">
+  <meta name="google-site-verification" content="zoNg8T8M04jDvotO1fHgh6Pek8HUtPUnt1Gc-TXGYEo" />
+
+  <title>Yazhini Isai FM — World Tamil Radio &amp; 181+ Live FM Stations</title>
+  <meta name="description" content="Yazhini Isai FM: 181+ உலகளாவிய தமிழ் FM ரேடியோ ஸ்டேஷன்கள் நேரலை. Listen to live Tamil FM radio online from India, Sri Lanka, Singapore, Malaysia, Canada, UK, Europe, Australia & Middle East." />
+  <meta name="keywords" content="Yazhini Isai FM, Tamil FM, World Tamil Radio, Online Tamil Radio, Live Tamil FM, Coimbatore Tamil FM, Sri Lanka Tamil FM, Singapore Tamil Radio" />
+  <meta name="author" content="Yazhini Isai FM" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta name="theme-color" content="#070d1a" />
+  <link rel="canonical" href="https://rajvj037-coder.github.io/yazhini-isai-fm/" />
+
+  <!-- Favicon & App Icons -->
+  <link rel="icon" type="image/png" sizes="512x512" href="./IMG_20261219_184342.png" />
+  <link rel="apple-touch-icon" href="./IMG_20261219_184342.png" />
+
+  <!-- Open Graph (WhatsApp / Facebook / Telegram Preview) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Yazhini Isai FM" />
+  <meta property="og:title" content="Yazhini Isai FM — World Tamil Radio" />
+  <meta property="og:description" content="181+ உலகளாவிய தமிழ் FM ரேடியோ ஸ்டேஷன்கள் நேரலை. India, Sri Lanka, Singapore, Malaysia, Canada, UK & Middle East Tamil FM." />
+  <meta property="og:url" content="https://rajvj037-coder.github.io/yazhini-isai-fm/" />
+  <meta property="og:image" content="https://rajvj037-coder.github.io/yazhini-isai-fm/IMG_20261219_184342.png" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Yazhini Isai FM — World Tamil Radio" />
+  <meta name="twitter:description" content="Listen to 181+ live Tamil FM radio stations online worldwide." />
+  <meta name="twitter:image" content="https://rajvj037-coder.github.io/yazhini-isai-fm/IMG_20261219_184342.png" />
+
+  <!-- Google Structured Data (JSON-LD SEO Boost) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Yazhini Isai FM",
+    "alternateName": "Yazhini Isai FM World Tamil Radio",
+    "url": "https://rajvj037-coder.github.io/yazhini-isai-fm/",
+    "inLanguage": "ta",
+    "description": "181+ உலகளாவிய தமிழ் FM ரேடியோ ஸ்டேஷன்கள் நேரலை."
+  }
+  </script>
 
   <style>
     :root {
@@ -40,6 +74,8 @@
       padding: 12px 14px;
     }
     .brand { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .brand-left { display: flex; align-items: center; gap: 8px; }
+    .brand-logo { width: 28px; height: 28px; border-radius: 6px; object-fit: cover; border: 1px solid var(--border); }
     h1 { margin: 0; font-size: 1.08rem; color: var(--accent); }
     .pill {
       font-size: 0.75rem;
@@ -100,7 +136,8 @@
       border-radius: 12px;
       padding: 12px;
     }
-    .box h3 { margin: 0 0 8px; font-size: 0.95rem; color: var(--accent); }
+    .box h2, .box h3 { margin: 0 0 8px; font-size: 0.95rem; color: var(--accent); }
+    .seo-text { font-size: 0.83rem; color: var(--muted); line-height: 1.5; margin: 0; }
     .aff-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; }
     .aff-card {
       background: var(--card-2);
@@ -145,28 +182,31 @@
 <body>
   <header>
     <div class="brand">
-      <h1>Yazhini Isai FM</h1>
+      <div class="brand-left">
+        <img class="brand-logo" src="./IMG_20261219_184342.png" alt="Yazhini Isai FM Logo" />
+        <h1>Yazhini Isai FM — உலக தமிழ் FM</h1>
+      </div>
       <span class="pill" id="countPill">0 Stations</span>
     </div>
     <div class="controls">
-      <input id="searchInput" type="search" placeholder="FM / நாடு தேடு..." />
-      <select id="regionSelect" title="World Region">
+      <input id="searchInput" type="search" placeholder="FM / நாடு தேடு..." aria-label="Search Tamil FM" />
+      <select id="regionSelect" title="World Region" aria-label="World Region">
         <option value="world">🌍 All World</option>
         <option value="non-india">🌐 Outside India</option>
         <option value="india">🇮🇳 India</option>
         <option value="srilanka">🇱🇰 Sri Lanka</option>
         <option value="sea">🇸🇬🇲🇾 Singapore / Malaysia</option>
-        <option value="europe">🇬🇧🇫🇷🇩🇪 Europe & UK</option>
+        <option value="europe">🇬🇧🇫🇷🇩🇪 Europe &amp; UK</option>
         <option value="americas">🇺🇸🇨🇦 USA / Canada</option>
         <option value="mideast">🇦🇪 Middle East</option>
       </select>
       <button class="primary" id="reloadBtn">Reload</button>
     </div>
     <div class="controls-2">
-      <select id="countrySelect" title="Specific Country">
+      <select id="countrySelect" title="Specific Country" aria-label="Specific Country">
         <option value="">All Countries</option>
       </select>
-      <select id="timerSelect" title="Sleep Timer">
+      <select id="timerSelect" title="Sleep Timer" aria-label="Sleep Timer">
         <option value="0">Timer: Off</option>
         <option value="15">15 min</option>
         <option value="30">30 min</option>
@@ -179,10 +219,18 @@
       <button class="tab" data-tab="hidden">Hidden (<span id="hiddenCount">0</span>)</button>
     </div>
   </header>
-
-  <main>
+    <main>
     <div class="status" id="statusText">உலகளாவிய தமிழ் FM பட்டியல் ஏற்றப்படுகிறது...</div>
     <div class="grid" id="stationGrid"></div>
+
+    <section class="box">
+      <h2>Yazhini Isai FM பற்றி (About World Tamil Radio)</h2>
+      <p class="seo-text">
+        Yazhini Isai FM என்பது 181+ உலகளாவிய தமிழ் FM ரேடியோ ஸ்டேஷன்களை இலவசமாக நேரலையில் கேட்க உதவும் இணையதளம்.
+        India, Sri Lanka, Singapore, Malaysia, Canada, UK, Europe, Australia மற்றும் Middle East நாடுகளின் பிரபலமான தமிழ் வானொலிகளை
+        தேடல், Favorites, Sleep Timer வசதிகளுடன் உடனே கேட்கலாம்.
+      </p>
+    </section>
 
     <section class="box">
       <h3>Recommended for FM Lovers (Affiliate / Sponsor Slot)</h3>
@@ -534,7 +582,7 @@
       }
     });
 
-      function escapeHtml(str) {
+    function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, (m) => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[m]));
@@ -544,5 +592,3 @@
   </script>
 </body>
 </html>
-
-    
