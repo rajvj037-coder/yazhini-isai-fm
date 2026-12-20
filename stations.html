@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>World Tamil FM Directory — Yazhini Isai FM</title>
+  <meta name="description" content="Country-wise live Tamil FM stations directory." />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://rajvj037-coder.github.io/yazhini-isai-fm/stations.html" />
+  <link rel="icon" type="image/png" href="./IMG_20261219_184342.png" />
+  <style>
+    body{margin:0;font-family:system-ui,sans-serif;background:#070d1a;color:#e6eefc}
+    header{position:sticky;top:0;background:rgba(7,13,26,.95);border-bottom:1px solid #253654;padding:14px;display:flex;justify-content:space-between;align-items:center}
+    h1{margin:0;font-size:1.05rem;color:#38bdf8}a{color:#38bdf8;text-decoration:none;font-weight:600}
+    main{max-width:860px;margin:16px auto;padding:0 12px}.st{color:#93a4c3;font-size:.86rem;margin-bottom:12px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+    .item{background:#111b2e;border:1px solid #253654;border-radius:12px;padding:12px;display:flex;justify-content:space-between}
+    .badge{background:#182640;border:1px solid #253654;border-radius:999px;padding:3px 8px;font-size:.78rem;color:#93a4c3}
+  </style>
+</head>
+<body>
+  <header><h1>Country Directory</h1><div><a href="./index.html">Player</a> · <a href="./favorites.html">Favs</a></div></header>
+  <main><div class="st" id="st">ஏற்றப்படுகிறது...</div><div class="grid" id="list"></div></main>
+  <script>
+    const HOSTS=["https://at1.api.radio-browser.info","https://nl1.api.radio-browser.info","https://de1.api.radio-browser.info"];
+    (async()=>{
+      let raw=[];for(const h of HOSTS){try{const r=await fetch(`${h}/json/stations/bylanguage/tamil?hidebroken=true&limit=1000`);if(r.ok){raw=await r.json();if(raw.length)break;}}catch(_){}}
+      const map=new Map();for(const s of raw){const u=s.url_resolved||s.url||"";if(!u.startsWith("https://"))continue;const c=(s.country||"Global").trim();map.set(c,(map.get(c)||0)+1);}
+      const entries=[...map.entries()].sort((a,b)=>b[1]-a[1]);
+      document.getElementById("st").textContent=`மொத்தம் ${entries.length} நாடுகள்`;
+      document.getElementById("list").innerHTML=entries.map(([c,n])=>`<a class="item" href="./index.html?country=${encodeURIComponent(c)}"><span>${c}</span><span class="badge">${n} FM</span></a>`).join("");
+    })();
+  </script>
+</body>
+</html>
