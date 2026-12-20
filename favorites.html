@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Favorites &amp; Hidden FM — Yazhini Isai FM</title>
+  <meta name="robots" content="noindex, follow" />
+  <link rel="icon" type="image/png" href="./IMG_20261219_184342.png" />
+  <style>
+    body{margin:0;font-family:system-ui,sans-serif;background:#070d1a;color:#e6eefc}
+    header{position:sticky;top:0;background:rgba(7,13,26,.95);border-bottom:1px solid #253654;padding:14px;display:flex;justify-content:space-between;align-items:center}
+    h1{margin:0;font-size:1.05rem;color:#38bdf8}a{color:#38bdf8;text-decoration:none;font-weight:600}
+    main{max-width:860px;margin:16px auto;padding:0 12px}.box{background:#111b2e;border:1px solid #253654;border-radius:12px;padding:12px;margin-bottom:12px}
+    .row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #1d2c48}
+    button{border-radius:8px;border:1px solid #253654;background:#182640;color:#e6eefc;padding:5px 9px;cursor:pointer}
+  </style>
+</head>
+<body>
+  <header><h1>Favorites &amp; Hidden</h1><div><a href="./index.html">Player</a> · <a href="./stations.html">Countries</a></div></header>
+  <main>
+    <div class="box"><h2 style="margin:0 0 8px;font-size:.95rem;color:#38bdf8">Favorites (<span id="fc">0</span>)</h2><div id="favs"></div></div>
+    <div class="box"><h2 style="margin:0 0 8px;font-size:.95rem;color:#38bdf8">Hidden (<span id="hc">0</span>)</h2><div id="hids"></div></div>
+  </main>
+  <script>
+    const fav=new Set(JSON.parse(localStorage.getItem("yazhini_isai_fm_fav_v1")||"[]"));
+    const hid=new Set(JSON.parse(localStorage.getItem("yazhini_isai_fm_hidden_v1")||"[]"));
+    const raw=JSON.parse(localStorage.getItem("yazhini_fm_cache_v1")||"[]");
+    const byId=new Map(raw.map(s=>[s.stationuuid||s.url_resolved||s.url,s]));
+    function render(){
+      document.getElementById("fc").textContent=fav.size;document.getElementById("hc").textContent=hid.size;
+      const draw=(set,el,type)=>{const arr=[...set];el.innerHTML=arr.length?arr.map(id=>{const s=byId.get(id);const name=s?s.name:id;return `<div class="row"><span>${name}</span><button data-id="${id}" data-t="${type}">Remove</button></div>`;}).join(""):"<div style='color:#93a4c3'>இல்லை</div>";};
+      draw(fav,document.getElementById("favs"),"f");draw(hid,document.getElementById("hids"),"h");
+      document.querySelectorAll("button").forEach(b=>b.onclick=()=>{if(b.dataset.t==="f")fav.delete(b.dataset.id);else hid.delete(b.dataset.id);localStorage.setItem("yazhini_isai_fm_fav_v1",JSON.stringify([...fav]));localStorage.setItem("yazhini_isai_fm_hidden_v1",JSON.stringify([...hid]));render();});
+    }
+    render();
+  </script>
+</body>
+</html>
