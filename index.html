@@ -40,7 +40,7 @@
   }
   </script>
   <style>
-    :root{--bg:#070d1a;--card:#111b2e;--card2:#182640;--txt:#e6eefc;--mut:#93a4c3;--acc:#38bdf8;--acc2:#22c55e;--err:#ef4444;--bd:#253654}
+    :root{--bg:#070d1a;--card:#111b2e;--card2:#182640;--txt:#e6eefc;--mut:#93a4c3;--acc:#38bdf8;--bd:#253654}
     *{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--txt);padding-bottom:96px}
     header{position:sticky;top:0;z-index:20;background:rgba(7,13,26,.95);border-bottom:1px solid var(--bd);padding:12px}
     .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.between{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -49,10 +49,14 @@
     input,select,button{border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--txt);padding:8px 10px;font-size:.86rem}
     button{cursor:pointer;font-weight:600}.pri{background:var(--acc);color:#041322;border:0}.sm{padding:6px 9px;font-size:.78rem}
     .dan{background:rgba(239,68,68,.16);color:#fca5a5}
+    .ad-btn{background:rgba(56,189,248,.16);color:var(--acc);border:1px solid rgba(56,189,248,.4);padding:4px 8px;border-radius:8px;font-size:.78rem}
     main{max-width:860px;margin:14px auto;padding:0 12px}.st{color:var(--mut);font-size:.84rem;margin-bottom:10px}
     .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
     .card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
     .card.play{border-color:var(--acc)}.nm{font-weight:700;font-size:.94rem}.mt{font-size:.78rem;color:var(--mut);margin-top:3px}
+    .modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;padding:14px}
+    .modal.open{display:flex}.modal-box{width:100%;max-width:440px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px}
+    .ad-card{background:var(--card2);border:1px solid var(--bd);border-radius:10px;padding:10px;margin-top:8px}
     .dock{position:fixed;left:0;right:0;bottom:0;background:rgba(11,19,36,.97);border-top:1px solid var(--bd);padding:10px 12px}
     .dock-in{max-width:860px;margin:auto;display:grid;gap:6px}audio{width:100%;height:34px}
   </style>
@@ -61,7 +65,7 @@
   <header>
     <div class="between">
       <div class="row"><img src="./IMG_20261219_184342.png" alt="Logo" width="28" height="28" style="border-radius:6px;object-fit:cover" /><h1>Yazhini Isai FM</h1></div>
-      <div class="row"><a href="./stations.html">Countries</a><a href="./favorites.html">Favs</a><a href="./about.html">About</a><span id="cnt" class="mt">0</span></div>
+      <div class="row"><a href="./stations.html">Countries</a><a href="./favorites.html">Favs</a><a href="./about.html">About</a><button class="ad-btn" id="adsBtn" type="button">Ads</button><span id="cnt" class="mt">0</span></div>
     </div>
     <div class="grid2">
       <input id="q" type="search" placeholder="FM / நாடு தேடு..." />
@@ -79,6 +83,14 @@
     </div>
   </header>
   <main><div class="st" id="st">ஏற்றப்படுகிறது...</div><div class="grid" id="grid"></div></main>
+  <div class="modal" id="adsModal" aria-hidden="true">
+    <div class="modal-box">
+      <div class="between"><strong style="color:var(--acc)">Sponsors &amp; Ads</strong><button class="sm" id="closeAds" type="button">Close</button></div>
+      <div class="ad-card"><div class="nm">Bluetooth Speaker</div><div class="mt">Amazon / EarnKaro லிங்க் இங்கே சேர்க்கவும்</div></div>
+      <div class="ad-card"><div class="nm">Wireless Earbuds</div><div class="mt">Amazon / EarnKaro லிங்க் இங்கே சேர்க்கவும்</div></div>
+      <div class="ad-card"><div class="nm">Coimbatore Local Sponsor</div><div class="mt"><a href="./about.html">Sponsor / Contact விவரம் →</a></div></div>
+    </div>
+  </div>
   <div class="dock"><div class="dock-in"><div class="between"><div id="now" class="nm">தயார்</div><div class="row"><button class="sm" id="prev">Prev</button><button class="sm pri" id="next">Next</button></div></div><audio id="pl" controls preload="none"></audio></div></div>
   <script>
     const HOSTS=["https://at1.api.radio-browser.info","https://nl1.api.radio-browser.info","https://de1.api.radio-browser.info"];
@@ -88,6 +100,7 @@
     const hid=new Set(JSON.parse(localStorage.getItem("yazhini_isai_fm_hidden_v1")||"[]"));
     const pl=document.getElementById("pl"),grid=document.getElementById("grid"),st=document.getElementById("st");
     const qEl=document.getElementById("q"),regEl=document.getElementById("reg"),ctyEl=document.getElementById("cty");
+    const adsModal=document.getElementById("adsModal");
     const save=()=>{localStorage.setItem("yazhini_isai_fm_fav_v1",JSON.stringify([...fav]));localStorage.setItem("yazhini_isai_fm_hidden_v1",JSON.stringify([...hid]));};
     const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
     async function fTimeout(u,ms=6000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{signal:c.signal});return r.ok?await r.json():[];}catch(_){return[];}finally{clearTimeout(t);}}
@@ -116,6 +129,9 @@
     document.getElementById("next").onclick=()=>playAt(idx+1);document.getElementById("prev").onclick=()=>playAt(idx-1);
     document.getElementById("reload").onclick=load;qEl.oninput=render;regEl.onchange=ctyEl.onchange=()=>{idx=-1;render();};
     document.getElementById("tm").onchange=e=>{clearTimeout(sleepT);const m=Number(e.target.value);if(m>0)sleepT=setTimeout(()=>{pl.pause();e.target.value="0";},m*60000);};
+    document.getElementById("adsBtn").onclick=()=>{adsModal.classList.add("open");adsModal.setAttribute("aria-hidden","false");};
+    document.getElementById("closeAds").onclick=()=>{adsModal.classList.remove("open");adsModal.setAttribute("aria-hidden","true");};
+    adsModal.onclick=e=>{if(e.target===adsModal){adsModal.classList.remove("open");adsModal.setAttribute("aria-hidden","true");}};
     load();
   </script>
 </body>
